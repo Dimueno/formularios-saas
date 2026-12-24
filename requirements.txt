@@ -1,0 +1,8 @@
+Flask>=3.0,<4
+python-dotenv>=1.0
+openpyxl>=3.1
+pytest>=8.0
+websockets>=12  # só para scripts/gerar_prints.py
+# Em produção com PostgreSQL, instale também:
+# psycopg[binary]>=3.2
+# gunicorn>=22 (Linux) ou waitress>=3 (Windows)
