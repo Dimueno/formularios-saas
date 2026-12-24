@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block largura %}medio{% endblock %}
+{% block conteudo %}
+<h1>{{ tr('Conta') }}</h1>
+<section class="cartao">
+  <h3>{{ tr('Logo da organização') }}</h3>
+  {% if logo %}<img class="logo" src="{{ logo }}" alt="{{ tr('Logo atual') }}">{% endif %}
+  {% if plano.logo_proprio %}
+  <form method="post" action="{{ url_for('organizacao.logo') }}" enctype="multipart/form-data" class="linha">
+    {{ csrf() }}<input type="file" name="logo" accept="image/png,image/jpeg,image/webp">
+    <button class="botao claro">{{ tr('Enviar') }}</button>
+    {% if logo %}<button class="link perigo" name="remover" value="1">{{ tr('Remover') }}</button>{% endif %}
+  </form>
+  {% else %}<p class="nota">{{ tr('Disponível nos planos pagos.') }}</p>{% endif %}
+</section>
+<form method="post" action="{{ url_for('organizacao.excluir') }}" class="cartao" data-confirmar="{{ tr('Excluir a conta e todos os dados? Não dá para desfazer.') }}">
+  {{ csrf() }}
+  <h3>{{ tr('Excluir conta (LGPD)') }}</h3>
+  <p>{{ tr('Apaga a organização, os usuários, formulários, respostas e faturas. É definitivo.') }}</p>
+  <label>{{ tr('Para confirmar, digite o nome da organização') }}: <b>{{ g.organizacao.nome }}</b> <input name="confirmacao" required></label>
+  <label>{{ tr('Sua senha') }} <input type="password" name="senha" required></label>
+  <button class="botao vermelho">{{ tr('Excluir tudo') }}</button>
+</form>
+{% endblock %}

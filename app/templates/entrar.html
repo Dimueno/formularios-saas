@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block topo %}{% endblock %}
+{% block largura %}estreito{% endblock %}
+{% block conteudo %}
+<form method="post" class="cartao">
+  {{ csrf() }}
+  <h1>{{ tr('Entrar') }}</h1>
+  <label>{{ tr('E-mail') }} <input type="email" name="email" required autofocus></label>
+  <label>{{ tr('Senha') }} <input type="password" name="senha" required></label>
+  <button class="botao">{{ tr('Entrar') }}</button>
+  <p><a href="{{ url_for('auth.esqueci_senha') }}">{{ tr('Esqueci minha senha') }}</a></p>
+  <p>{{ tr('Ainda não tem conta?') }} <a href="{{ url_for('auth.cadastrar') }}">{{ tr('Criar agora') }}</a></p>
+</form>
+{% endblock %}

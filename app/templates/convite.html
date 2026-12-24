@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_pessoais.html" import campos, nova_senha with context %}
+{% block largura %}medio{% endblock %}
+{% block conteudo %}
+<form method="post" class="cartao">
+  {{ csrf() }}
+  <h1>{{ tr('Entrar na equipe') }}</h1>
+  <p><b>{{ convite.organizacao_nome }}</b> {{ tr('convidou') }} <b>{{ convite.email }}</b> {{ tr('como') }} {{ tr(PERFIS[convite.perfil]) }}.</p>
+  <label>{{ tr('Seu nome') }} <input name="nome" required maxlength="100" value="{{ request.form.nome }}"></label>
+  {{ campos(request.form, ufs) }}
+  {{ nova_senha('Crie uma senha') }}
+  <p class="nota">{{ tr('Seus dados são usados só para o acesso.') }} <a href="{{ url_for('auth.privacidade') }}">{{ tr('Saiba mais') }}</a>.</p>
+  <button class="botao">{{ tr('Aceitar convite') }}</button>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='cadastro.js') }}"></script>{% endblock %}

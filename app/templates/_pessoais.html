@@ -1,0 +1,37 @@
+{% macro endereco(valores, ufs, prefixo='', exigir=true) %}
+<div class="colunas">
+  <label>CEP <input name="{{ prefixo }}cep" data-campo="cep"{{ ' required' if exigir }} inputmode="numeric" data-mascara="cep" maxlength="9" value="{{ valores.get('cep', '') }}"></label>
+  <p class="nota" data-estado-cep role="status"></p>
+</div>
+<label>{{ tr('Logradouro') }} <input name="{{ prefixo }}logradouro" data-campo="logradouro"{{ ' required' if exigir }} maxlength="120" value="{{ valores.get('logradouro', '') }}"></label>
+<div class="colunas">
+  <label>{{ tr('Número') }} <input name="{{ prefixo }}numero" data-campo="numero"{{ ' required' if exigir }} maxlength="20" value="{{ valores.get('numero', '') }}"></label>
+  <label>{{ tr('Complemento (opcional)') }} <input name="{{ prefixo }}complemento" data-campo="complemento" maxlength="120" value="{{ valores.get('complemento', '') }}"></label>
+</div>
+<label>{{ tr('Bairro') }} <input name="{{ prefixo }}bairro" data-campo="bairro"{{ ' required' if exigir }} maxlength="120" value="{{ valores.get('bairro', '') }}"></label>
+<div class="colunas">
+  <label>{{ tr('Cidade') }} <input name="{{ prefixo }}cidade" data-campo="cidade"{{ ' required' if exigir }} maxlength="120" value="{{ valores.get('cidade', '') }}"></label>
+  <label>{{ tr('Estado') }} <select name="{{ prefixo }}uf" data-campo="uf"{{ ' required' if exigir }}><option value="">--</option>
+    {% for uf in ufs %}<option {{ 'selected' if valores.get('uf') == uf }}>{{ uf }}</option>{% endfor %}</select></label>
+</div>
+{% endmacro %}
+
+{% macro campos(valores, ufs) %}
+<div class="colunas">
+  <label>CPF <input name="cpf" required inputmode="numeric" data-mascara="cpf" maxlength="14" value="{{ valores.get('cpf', '') }}"></label>
+  <label>{{ tr('Data de nascimento') }} <input type="date" name="nascimento" required min="1900-01-01" value="{{ valores.get('nascimento', '') }}"></label>
+</div>
+<label>{{ tr('Telefone de contato (com DDD)') }} <input type="tel" name="telefone" required inputmode="numeric" data-mascara="telefone" maxlength="16" value="{{ valores.get('telefone', '') }}"></label>
+{{ endereco(valores, ufs) }}
+{% endmacro %}
+
+{% macro nova_senha(rotulo, confirmar=false) %}
+<label>{{ tr(rotulo) }} <input type="password" name="senha" required minlength="8" autocomplete="new-password" data-regras></label>
+<ul class="regras" aria-live="polite">
+  <li data-regra="tamanho">{{ tr('Mínimo de 8 caracteres') }}</li>
+  <li data-regra="letra">{{ tr('Pelo menos uma letra') }}</li>
+  <li data-regra="numero">{{ tr('Pelo menos um número') }}</li>
+  <li data-regra="especial">{{ tr('Pelo menos um caractere especial (@ # ! $ %)') }}</li>
+</ul>
+{% if confirmar %}<label>{{ tr('Repita a nova senha') }} <input type="password" name="confirmacao" required autocomplete="new-password"></label>{% endif %}
+{% endmacro %}

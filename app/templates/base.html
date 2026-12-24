@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="{{ 'en' if idioma() == 'en' else 'pt-BR' }}" data-tema="{{ g.tema }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Perguntaí{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+{% macro item(rota, texto) %}
+  <a href="{{ url_for(rota) }}" {% if request.endpoint == rota %}class="ativo" aria-current="page"{% endif %}>{{ tr(texto) }}</a>
+{% endmacro %}
+{% macro preferencias() %}
+  <button type="button" class="opcao-menu" data-tema-botao>{{ tr('Modo escuro') if g.tema != 'escuro' else tr('Modo claro') }}</button>
+  <a class="opcao-menu" href="{{ url_for('auth.trocar_idioma', codigo='pt' if idioma() == 'en' else 'en', proximo=request.full_path.rstrip('?')) }}">{{ 'Português' if idioma() == 'en' else 'English' }}</a>
+{% endmacro %}
+<body>
+  {% block topo %}
+  <aside class="lateral">
+    <a class="marca" href="{{ url_for('auth.inicio') }}">Pergunta<b>í</b></a>
+    <nav>
+      {% if g.usuario and g.usuario.perfil == 'admin' %}
+        {{ item('admin.inicio', 'Plataforma') }}
+        {{ item('admin.planos', 'Planos') }}
+      {% elif g.usuario %}
+        {{ item('formularios.painel', 'Formulários') }}
+        {% if g.usuario.perfil == 'dono' %}
+          {{ item('organizacao.equipe', 'Equipe') }}
+          {{ item('organizacao.plano', 'Plano') }}
+          {{ item('organizacao.conta', 'Conta') }}
+        {% endif %}
+      {% else %}
+        {{ item('auth.inicio', 'Início') }}
+        {{ item('auth.entrar', 'Entrar') }}
+        {{ item('auth.cadastrar', 'Criar conta') }}
+      {% endif %}
+      {% if g.usuario %}{{ item('perfil.inicio', 'Meu perfil') }}{% endif %}
+    </nav>
+    <div class="lateral-fim">
+      {{ preferencias() }}
+      {% if g.usuario %}
+        <form method="post" action="{{ url_for('auth.sair') }}">{{ csrf() }}
+          <button class="opcao-menu">{{ tr('Sair') }} ({{ g.usuario.nome.split()[0] }})</button></form>
+      {% endif %}
+    </div>
+  </aside>
+  {% endblock %}
+  <div class="conteudo">
+    <main class="{% block largura %}{% endblock %}">
+      {% block ferramentas %}{% endblock %}
+      {% for categoria, texto in get_flashed_messages(with_categories=true) %}
+        <p class="aviso {{ categoria }}">{{ tr(texto) }}</p>
+      {% endfor %}
+      {% block conteudo %}{% endblock %}
+    </main>
+    {% block contato %}{% include "_contato.html" %}{% endblock %}
+  </div>
+  <button type="button" class="voltar-topo" data-topo hidden aria-label="{{ tr('Voltar ao topo') }}" title="{{ tr('Voltar ao topo') }}">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+  </button>
+  {% if idioma() == 'en' %}<script type="application/json" id="textos">{{ textos_ingles|tojson }}</script>{% endif %}
+  <script src="{{ url_for('static', filename='comum.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

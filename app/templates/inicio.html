@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_partes.html" import cartoes_planos with context %}
+{% block conteudo %}
+<section class="destaque">
+  <h1>{{ tr('Formulários que viram respostas claras') }}</h1>
+  <p>{{ tr('Monte, compartilhe um link e acompanhe os gráficos. Para empresas, escolas e associações.') }}</p>
+  <a class="botao grande" href="{{ url_for('auth.cadastrar') }}">{{ tr('Começar de graça') }}</a>
+</section>
+<p class="centro nota">{{ tr('Pague por mês ou por ano, com cartão ou PIX.') }}</p>
+<div class="grade">
+  {% call(p) cartoes_planos(planos) %}
+    <a class="botao" href="{{ url_for('auth.cadastrar', plano=p.codigo) }}">
+      {{ tr('Testar {dias} dias grátis', dias=p.dias_teste) if p.preco_centavos and p.dias_teste else tr('Escolher') }}
+    </a>
+  {% endcall %}
+</div>
+{% endblock %}

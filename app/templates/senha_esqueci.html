@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block topo %}{% endblock %}
+{% block largura %}estreito{% endblock %}
+{% block conteudo %}
+<form method="post" class="cartao">
+  {{ csrf() }}
+  <h1>{{ tr('Recuperar senha') }}</h1>
+  <p>{{ tr('Informe o e-mail da conta. Vamos enviar um link para criar uma nova senha.') }}</p>
+  <label>{{ tr('E-mail') }} <input type="email" name="email" required autofocus></label>
+  <button class="botao">{{ tr('Enviar link') }}</button>
+  <p><a href="{{ url_for('auth.entrar') }}">{{ tr('Voltar para o login') }}</a></p>
+  {% if sem_servidor %}<p class="nota">{{ tr('Modo de teste: sem servidor de e-mail, a mensagem fica na pasta instance/emails. Veja com: python scripts/ver_emails.py') }}</p>{% endif %}
+</form>
+{% endblock %}

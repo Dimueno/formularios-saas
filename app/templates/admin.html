@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1>{{ tr('Administração da plataforma') }}</h1>
+<div class="grade">
+  <div class="cartao"><p class="nota">{{ tr('Receita do mês') }}</p><p class="preco">{{ receita_mes|dinheiro }}</p></div>
+  <div class="cartao"><p class="nota">{{ tr('Organizações') }}</p><p class="preco">{{ organizacoes|length }}</p></div>
+  <div class="cartao"><p class="nota">{{ tr('Assinaturas ativas') }}</p><p class="preco">{{ assinaturas|selectattr('status', 'equalto', 'ativa')|list|length }}</p></div>
+</div>
+<section class="cartao">
+  <h3>{{ tr('Organizações') }}</h3>
+  <table>
+    <tr><th>{{ tr('Nome') }}</th><th>{{ tr('Plano') }}</th><th>{{ tr('Usuários') }}</th><th>{{ tr('Formulários') }}</th><th>{{ tr('Respostas no mês') }}</th><th></th></tr>
+    {% for o in organizacoes %}
+    <tr>
+      <td>{{ o.nome }} {% if o.bloqueada %}<span class="selo">{{ tr('bloqueada') }}</span>{% endif %}</td>
+      <td>{{ tr(o.plano) }}{% if o.origem == 'teste' %} ({{ tr('teste') }}){% endif %}</td>
+      <td>{{ o.usuarios }}</td><td>{{ o.formularios }}</td><td>{{ o.respostas_mes }}</td>
+      <td><form method="post" action="{{ url_for('admin.bloqueio', organizacao_id=o.id) }}" data-confirmar="{{ tr('Confirmar?') }}">{{ csrf() }}
+        <input type="hidden" name="bloquear" value="{{ 0 if o.bloqueada else 1 }}">
+        <button class="link {{ '' if o.bloqueada else 'perigo' }}">{{ tr('Desbloquear') if o.bloqueada else tr('Bloquear') }}</button></form></td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+<section class="cartao">
+  <h3>{{ tr('Assinaturas') }}</h3>
+  <table>
+    <tr><th>{{ tr('Organização') }}</th><th>{{ tr('Plano') }}</th><th>{{ tr('Cobrança') }}</th><th>{{ tr('Situação') }}</th><th>{{ tr('Período até') }}</th></tr>
+    {% for a in assinaturas %}<tr><td>{{ a.organizacao }}</td><td>{{ tr(a.plano) }}</td><td>{{ tr(a.ciclo) }} · {{ 'PIX' if a.forma == 'pix' else tr('Cartão') }}</td><td>{{ tr(a.status.replace('_', ' ')) }}</td><td>{{ a.periodo_fim|data(false) }}</td></tr>
+    {% else %}<tr><td colspan="5" class="nota">{{ tr('Nenhuma assinatura.') }}</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

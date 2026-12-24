@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_pessoais.html" import campos, nova_senha with context %}
+{% block largura %}medio{% endblock %}
+{% block conteudo %}
+<h1>{{ tr('Meu perfil') }}</h1>
+<form method="post" action="{{ url_for('perfil.senha') }}" class="cartao">
+  {{ csrf() }}
+  <h3>{{ tr('Trocar senha') }}</h3>
+  <label>{{ tr('Senha atual') }} <input type="password" name="atual" required autocomplete="current-password"></label>
+  {{ nova_senha('Nova senha', true) }}
+  <button class="botao">{{ tr('Trocar senha') }}</button>
+</form>
+{% if g.usuario.perfil != 'admin' %}
+<form method="post" action="{{ url_for('perfil.dados') }}" class="cartao">
+  {{ csrf() }}
+  <h3>{{ tr('Meus dados') }}</h3>
+  <p class="nota">{{ g.usuario.email }}</p>
+  <label>{{ tr('Seu nome') }} <input name="nome" required maxlength="100" value="{{ dados.get('nome') or g.usuario.nome }}"></label>
+  {{ campos(dados, ufs) }}
+  <button class="botao">{{ tr('Salvar') }}</button>
+</form>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='cadastro.js') }}"></script>{% endblock %}

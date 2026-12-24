@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<div class="linha entre barra-editor">
+  <a href="{{ url_for('formularios.painel') }}">← {{ tr('Formulários') }}</a>
+  <span id="estado" class="nota" role="status"></span>
+  <span class="linha">
+    <a class="botao claro" href="{{ url_for('formularios.previa', formulario_id=formulario.id) }}" target="_blank">{{ tr('Prévia') }}</a>
+    <button type="button" class="botao" id="salvar">{{ tr('Salvar') }}</button>
+  </span>
+</div>
+
+<div id="editor"
+     data-salvar="{{ url_for('formularios.salvar', formulario_id=formulario.id) }}"
+     data-csrf="{{ token_csrf() }}"
+     data-aviso-email="{{ 1 if plano.aviso_email else 0 }}"
+     data-anexos="{{ 1 if plano.anexos else 0 }}"
+     data-imagem="{{ url_for('formularios.imagem_de_pergunta', formulario_id=formulario.id) }}"></div>
+
+<section class="cartao">
+  <h3>{{ tr('Imagem de topo') }}</h3>
+  {% if imagem %}<img class="topo-form" src="{{ imagem }}" alt="{{ tr('Imagem atual') }}">{% endif %}
+  <form method="post" enctype="multipart/form-data" class="linha" data-exige-salvo
+        action="{{ url_for('formularios.imagem', formulario_id=formulario.id) }}">
+    {{ csrf() }}
+    <input type="file" name="imagem" accept="image/png,image/jpeg,image/webp">
+    <button class="botao claro">{{ tr('Enviar') }}</button>
+    {% if imagem %}<button class="link perigo" name="remover" value="1">{{ tr('Remover') }}</button>{% endif %}
+  </form>
+</section>
+
+<script type="application/json" id="dados">{{ dados|tojson }}</script>
+<script type="application/json" id="tipos">{{ tipos|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='editor.js') }}"></script>{% endblock %}

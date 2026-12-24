@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1>{{ tr('Planos') }}</h1>
+<div class="grade">
+{% for p in planos + [none] %}
+  <form method="post" class="cartao" action="{{ url_for('admin.salvar_plano', plano_id=p.id if p else none) }}">
+    {{ csrf() }}
+    <h3>{{ tr(p.nome) if p else tr('Novo plano') }}</h3>
+    {% if not p %}<label>{{ tr('Código') }} <input name="codigo" data-livre required pattern="[a-z0-9_\-]{2,30}"></label>{% endif %}
+    <label>{{ tr('Nome') }} <input name="nome" data-livre required value="{{ p.nome if p }}"></label>
+    <label>{{ tr('Preço mensal em R$ (o anual cobra 10 mensalidades)') }} <input name="preco" value="{{ '%.2f'|format(p.preco_centavos / 100) if p else '0' }}"></label>
+    <label>{{ tr('Máximo de formulários') }} <input type="number" min="0" name="max_formularios" value="{{ p.max_formularios if p else 3 }}"></label>
+    <label>{{ tr('Respostas por mês') }} <input type="number" min="0" name="max_respostas_mes" value="{{ p.max_respostas_mes if p else 100 }}"></label>
+    <label>{{ tr('Dias de teste') }} <input type="number" min="0" name="dias_teste" value="{{ p.dias_teste if p else 0 }}"></label>
+    {% for campo, rotulo in [('marca_plataforma', 'Mostra a marca da plataforma'), ('exporta_excel', 'Exporta para Excel'), ('aviso_email', 'Aviso por e-mail'), ('logo_proprio', 'Logo próprio'), ('anexos', 'Anexos nas respostas'), ('ativo', 'À venda')] %}
+      <label class="caixa"><input type="checkbox" name="{{ campo }}" {{ 'checked' if (p and p[campo]) or (not p and campo == 'ativo') }}><span>{{ tr(rotulo) }}</span></label>
+    {% endfor %}
+    <button class="botao">{{ tr('Salvar') }}</button>
+  </form>
+{% endfor %}
+</div>
+{% endblock %}

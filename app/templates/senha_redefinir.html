@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_pessoais.html" import nova_senha with context %}
+{% block topo %}{% endblock %}
+{% block largura %}estreito{% endblock %}
+{% block conteudo %}
+<form method="post" class="cartao">
+  {{ csrf() }}
+  <h1>{{ tr('Criar nova senha') }}</h1>
+  {{ nova_senha('Nova senha', true) }}
+  <button class="botao">{{ tr('Salvar') }}</button>
+</form>
+{% endblock %}

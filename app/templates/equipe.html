@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1>{{ tr('Equipe') }}</h1>
+<form method="post" class="cartao linha">
+  {{ csrf() }}
+  <input type="email" name="email" required placeholder="{{ tr('E-mail de quem será convidado') }}" aria-label="{{ tr('E-mail') }}">
+  <select name="perfil" aria-label="{{ tr('Perfil') }}">{% for v, n in PERFIS.items() %}<option value="{{ v }}" {{ 'selected' if v == 'editor' }}>{{ tr(n) }}</option>{% endfor %}</select>
+  <button class="botao">{{ tr('Convidar') }}</button>
+</form>
+{% if link %}<div class="cartao copiar"><input readonly value="{{ link }}" aria-label="Link"><button type="button" class="botao claro" data-copiar>{{ tr('Copiar') }}</button></div>{% endif %}
+<section class="cartao">
+  <table>
+    <tr><th>{{ tr('Nome') }}</th><th>{{ tr('E-mail') }}</th><th>{{ tr('Perfil') }}</th><th></th></tr>
+    {% for m in membros %}
+    <tr>
+      <td>{{ m.nome }}</td><td>{{ m.email }}</td>
+      <td>{% if m.id == g.usuario.id %}{{ tr(PERFIS[m.perfil]) }} ({{ tr('você') }}){% else %}
+        <form method="post" action="{{ url_for('organizacao.perfil', usuario_id=m.id) }}" class="linha">{{ csrf() }}
+          <select name="perfil" aria-label="{{ tr('Perfil') }}">{% for v, n in PERFIS.items() %}<option value="{{ v }}" {{ 'selected' if v == m.perfil }}>{{ tr(n) }}</option>{% endfor %}</select>
+          <button class="link">{{ tr('Salvar') }}</button></form>{% endif %}</td>
+      <td><div class="linha">{% if m.id != g.usuario.id %}<form method="post" action="{{ url_for('organizacao.link_de_senha', usuario_id=m.id) }}">{{ csrf() }}<button class="link">{{ tr('Recuperar senha') }}</button></form>
+      <form method="post" action="{{ url_for('organizacao.remover', usuario_id=m.id) }}" data-confirmar="{{ tr('Remover este usuário?') }}">{{ csrf() }}<button class="link perigo">{{ tr('Remover') }}</button></form>{% endif %}</div></td>
+    </tr>
+    {% endfor %}
+    {% for c in convites %}
+    <tr>
+      <td class="nota">{{ tr('Convite pendente') }}</td><td>{{ c.email }}</td><td>{{ tr(PERFIS[c.perfil]) }}</td>
+      <td><form method="post" action="{{ url_for('organizacao.cancelar_convite', convite_id=c.id) }}">{{ csrf() }}<button class="link perigo">{{ tr('Cancelar') }}</button></form></td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

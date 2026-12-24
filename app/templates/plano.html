@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_partes.html" import cartoes_planos, medidor with context %}
+{% block conteudo %}
+<h1>{{ tr('Plano e cobrança') }}</h1>
+{% for categoria, texto in avisos %}<p class="aviso {{ categoria }}">{{ texto }}</p>{% endfor %}
+{% set a = situacao.assinatura %}
+<section class="cartao">
+  <p>{{ tr('Plano em vigor') }}: <b>{{ tr(situacao.plano.nome) }}</b>
+    {% if situacao.origem == 'teste' %}<span class="selo">{{ tr('teste: {dias} dias restantes', dias=situacao.dias_teste) }}</span>{% endif %}
+    {% if a and situacao.origem == 'assinatura' %}<span class="selo">{{ tr(a.ciclo) }} · {{ tr(formas[a.forma]) }}</span>{% endif %}
+    {% if a %}<span class="selo {{ 'ok' if a.status == 'ativa' }}">{% set situacao_texto = 'assinatura ' ~ a.status.replace('_', ' ') %}{{ tr(situacao_texto) }}</span> {{ tr('até') }} {{ a.periodo_fim|data(false) }}{% endif %}
+  </p>
+  <div class="linha">{{ medidor('Formulários', uso.formularios) }}{{ medidor('Respostas no mês', uso.respostas) }}</div>
+  {% if a and a.status != 'cancelada' %}
+  <div class="linha">
+    <form method="post" action="{{ url_for('organizacao.cancelar') }}" data-confirmar="{{ tr('Cancelar a assinatura?') }}">{{ csrf() }}<button class="link perigo">{{ tr('Cancelar assinatura') }}</button></form>
+    {% if simulado %}
+      {% set evento = 'falha' if a.status == 'ativa' else 'pagamento' %}
+      <form method="post" action="{{ url_for('organizacao.simular', evento=evento) }}">{{ csrf() }}<button class="botao claro">{{ tr('Simular falha na cobrança') if evento == 'falha' else tr('Simular pagamento') }}</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% set em_aberto = faturas|selectattr('status', 'equalto', 'aberta')|selectattr('codigo_pix')|list %}
+  {% if a and a.status == 'em_atraso' and em_aberto %}
+    <label>{{ tr('PIX copia e cola da fatura em atraso') }}</label>
+    <div class="copiar"><input readonly value="{{ em_aberto[0].codigo_pix }}" aria-label="PIX"><button type="button" class="botao claro" data-copiar>{{ tr('Copiar') }}</button></div>
+  {% endif %}
+</section>
+{% if pendente %}
+<section class="cartao pix">
+  <h3>{{ tr('Aguardando o PIX') }}</h3>
+  <p>{{ tr('Plano') }}: <b>{{ tr(pendente.plano) }}</b> {{ tr(pendente.ciclo) }}, <b>{{ pendente.valor_centavos|dinheiro }}</b></p>
+  <div class="copiar"><input readonly value="{{ pendente.codigo_pix }}" aria-label="PIX"><button type="button" class="botao claro" data-copiar>{{ tr('Copiar') }}</button></div>
+  <div class="linha">
+    {% if simulado %}<form method="post" action="{{ url_for('organizacao.simular', evento='pix') }}">{{ csrf() }}<button class="botao">{{ tr('Simular pagamento do PIX') }}</button></form>{% endif %}
+    <form method="post" action="{{ url_for('organizacao.desistir_pix') }}">{{ csrf() }}<button class="link perigo">{{ tr('Desistir deste PIX') }}</button></form>
+  </div>
+</section>
+{% endif %}
+{% if simulado %}<p class="nota">{{ tr('Modo de demonstração: nenhuma cobrança real é feita, nenhum dado de cartão é pedido e o código PIX não funciona no banco.') }}</p>{% endif %}
+<div class="grade">
+  {% call(p) cartoes_planos(planos) %}
+    {% set assinado = a and a.status != 'cancelada' and a.plano_id == p.id %}
+    {% if assinado %}<p><span class="selo ok">{{ tr('Seu plano') }} ({{ tr(a.ciclo) }})</span></p>{% endif %}
+    {% if p.preco_centavos %}
+      <form method="post" action="{{ url_for('organizacao.assinar') }}">
+        {{ csrf() }}<input type="hidden" name="plano_id" value="{{ p.id }}">
+        <label>{{ tr('Cobrança') }}
+          <select name="ciclo">
+            {% if not (assinado and a.ciclo == 'mensal') %}<option value="mensal">{{ tr('Mensal') }}: {{ p.preco_centavos|dinheiro }}</option>{% endif %}
+            {% if not (assinado and a.ciclo == 'anual') %}<option value="anual">{{ tr('Anual') }}: {{ preco_anual(p)|dinheiro }}</option>{% endif %}
+          </select></label>
+        <label>{{ tr('Pagamento') }}
+          <select name="forma">{% for v, n in formas.items() %}<option value="{{ v }}">{{ tr(n) }}</option>{% endfor %}</select></label>
+        <button class="botao">{{ tr('Trocar ciclo') if assinado else tr('Assinar') }}</button>
+      </form>
+    {% endif %}
+  {% endcall %}
+</div>
+<section class="cartao">
+  <h3>{{ tr('Faturas') }}</h3>
+  <table><tr><th>{{ tr('Data') }}</th><th>{{ tr('Ciclo') }}</th><th>{{ tr('Forma') }}</th><th>{{ tr('Valor') }}</th><th>{{ tr('Situação') }}</th></tr>
+    {% for f in faturas %}<tr><td>{{ f.criada_em|data(false) }}</td><td>{{ tr(f.ciclo) }}</td><td>{{ tr(formas[f.forma]) }}</td><td>{{ f.valor_centavos|dinheiro }}</td><td>{{ tr(f.status) }}</td></tr>
+    {% else %}<tr><td colspan="5" class="nota">{{ tr('Nenhuma fatura.') }}</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

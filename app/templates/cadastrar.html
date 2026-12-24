@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_pessoais.html" import campos, nova_senha with context %}
+{% block largura %}medio{% endblock %}
+{% block conteudo %}
+<form method="post" class="cartao">
+  {{ csrf() }}
+  <h1>{{ tr('Criar conta') }}</h1>
+  <label>{{ tr('Nome da organização') }} <input name="organizacao" required maxlength="100" value="{{ request.form.organizacao }}"></label>
+  <label>{{ tr('Seu nome') }} <input name="nome" required maxlength="100" value="{{ request.form.nome }}"></label>
+  <label>{{ tr('E-mail') }} <input type="email" name="email" required value="{{ request.form.email }}"></label>
+  {{ campos(request.form, ufs) }}
+  {{ nova_senha('Senha') }}
+  <label>{{ tr('Plano') }}
+    <select name="plano">
+      {% for p in planos %}
+        <option value="{{ p.codigo }}" {{ 'selected' if p.codigo == escolhido }}>{{ tr(p.nome) }}{% if p.preco_centavos %} ({{ tr('{dias} dias grátis, depois {preco}/mês', dias=p.dias_teste, preco=p.preco_centavos|dinheiro) }}){% endif %}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="caixa"><input type="checkbox" name="aceite" required>
+    <span>{{ tr('Li e concordo com o') }} <a href="{{ url_for('auth.privacidade') }}" target="_blank">{{ tr('uso dos dados (LGPD)') }}</a>.</span></label>
+  <button class="botao">{{ tr('Criar conta') }}</button>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='cadastro.js') }}"></script>{% endblock %}

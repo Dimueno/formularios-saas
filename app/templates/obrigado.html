@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}{{ formulario.titulo }}{% endblock %}
+{% block topo %}{% endblock %}
+{% block largura %}estreito{% endblock %}
+{% block ferramentas %}<div class="linha ferramentas">{{ preferencias() }}</div>{% endblock %}
+{% block contato %}{% if marca %}{% include "_contato.html" %}{% endif %}{% endblock %}
+{% block conteudo %}
+<div class="cartao centro" style="border-top: 8px solid {{ formulario.cor }}">
+  <h1>{{ formulario.titulo }}</h1>
+  <p class="texto">{{ formulario.mensagem_final or tr('Obrigado! Sua resposta foi registrada.') }}</p>
+</div>
+{% endblock %}

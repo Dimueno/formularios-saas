@@ -1,0 +1,28 @@
+{% macro cartoes_planos(planos) %}
+{% for p in planos %}
+  <article class="cartao plano">
+    <h3>{{ tr(p.nome) }}</h3>
+    <p class="preco">{{ p.preco_centavos|dinheiro }}<small>{{ tr('/mês') }}</small></p>
+    {% if p.preco_centavos %}
+      <p class="anual">{{ tr('ou') }} <b>{{ preco_anual(p)|dinheiro }}</b>{{ tr('/ano') }} <span class="selo ok">{{ tr('2 meses grátis') }}</span></p>
+    {% endif %}
+    <ul>
+      <li>{{ p.max_formularios }} {{ tr('formulários') }}</li>
+      <li>{{ p.max_respostas_mes }} {{ tr('respostas por mês') }}</li>
+      <li>{{ tr('Marca da plataforma no rodapé') if p.marca_plataforma else tr('Sem marca da plataforma') }}</li>
+      {% if p.exporta_excel %}<li>{{ tr('Exportação para Excel') }}</li>{% endif %}
+      {% if p.aviso_email %}<li>{{ tr('Aviso por e-mail') }}</li>{% endif %}
+      {% if p.anexos %}<li>{{ tr('Anexos nas respostas (documentos e fotos)') }}</li>{% endif %}
+      {% if p.logo_proprio %}<li>{{ tr('Logo da sua organização') }}</li>{% endif %}
+    </ul>
+    {{ caller(p) }}
+  </article>
+{% endfor %}
+{% endmacro %}
+
+{% macro medidor(nome, par) %}
+<div class="medidor">
+  <span>{{ tr(nome) }}: <b>{{ par[0] }}</b> {{ tr('de') }} {{ par[1] }}</span>
+  <progress value="{{ par[0] }}" max="{{ par[1] or 1 }}"></progress>
+</div>
+{% endmacro %}

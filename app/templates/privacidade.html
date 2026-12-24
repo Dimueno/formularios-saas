@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<article class="cartao">
+{% if idioma() == 'en' %}
+  <h1>Data use (LGPD, the Brazilian data protection law)</h1>
+  <p><b>If you answer a form:</b> your answers go to the organisation that created the form, which is the data controller. The platform stores them on its behalf. Your IP address is not stored with the answer; when a form accepts one answer per person, we keep an irreversible code derived from it and from your browser, plus a cookie.</p>
+  <p><b>If you have an account:</b> we store your name, CPF (Brazilian tax ID), phone, e-mail, date of birth, address and a hash of your password, to identify the customer and give access to the service. Only you see your personal data on screen. The postal code is sent to the ViaCEP service to fill in the address.</p>
+  <p><b>Your rights:</b> to see or delete an answer, contact the organisation responsible for the form. An account owner can delete answers and the whole organisation with all its data at any time.</p>
+  <p class="nota">Sample text. Before selling the service, have it reviewed by a privacy professional.</p>
+{% else %}
+  <h1>Uso dos dados (LGPD)</h1>
+  <p><b>Quem responde um formulário:</b> as respostas são entregues à organização que criou o formulário, que é a controladora desses dados. A plataforma os guarda em nome dela. O endereço IP não é armazenado junto da resposta; quando o formulário aceita uma resposta por pessoa, guardamos um código irreversível derivado dele e do navegador, além de um cookie.</p>
+  <p><b>Quem tem conta:</b> guardamos nome, CPF, telefone, e-mail, data de nascimento, endereço e a senha em formato de hash, para identificar o cliente e dar acesso ao serviço. Na tela, só você vê os seus dados pessoais. O CEP é enviado ao serviço ViaCEP para preencher o endereço.</p>
+  <p><b>Seus direitos:</b> para consultar ou apagar uma resposta, fale com a organização responsável pelo formulário. O dono de uma conta pode apagar respostas e excluir a organização com todos os dados a qualquer momento.</p>
+  <p class="nota">Texto de exemplo. Antes de vender o serviço, revise com um profissional de privacidade.</p>
+{% endif %}
+</article>
+{% endblock %}

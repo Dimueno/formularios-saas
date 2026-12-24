@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% set edita = g.usuario.perfil in ('dono', 'editor') %}
+{% block conteudo %}
+<a href="{{ url_for('respostas.resumo', formulario_id=formulario.id) }}">← {{ tr('Resumo') }}</a>
+<div class="linha entre">
+  <h1>{{ formulario.titulo }}</h1>
+  {% if edita and respostas %}
+  <form method="post" action="{{ url_for('respostas.excluir_todas', formulario_id=formulario.id) }}" data-confirmar="{{ tr('Apagar TODAS as respostas? Não dá para desfazer.') }}">{{ csrf() }}<button class="link perigo">{{ tr('Apagar todas') }}</button></form>
+  {% endif %}
+</div>
+{% for r in respostas %}
+<section class="cartao">
+  <div class="linha entre">
+    <b>{{ r.criada_em|data }}</b>
+    {% if edita %}
+    <form method="post" action="{{ url_for('respostas.excluir', formulario_id=formulario.id, resposta_id=r.id) }}" data-confirmar="{{ tr('Apagar esta resposta?') }}">{{ csrf() }}<button class="link perigo">{{ tr('Apagar') }}</button></form>
+    {% endif %}
+  </div>
+  <dl>{% for p in perguntas %}<dt>{{ p.titulo }}</dt><dd class="texto">{% if (r.id, p.id) in anexos %}<a href="{{ url_for('respostas.anexo', formulario_id=formulario.id, anexo_id=anexos[(r.id, p.id)]) }}">{{ r['valores'].get(p.id, [])|join(', ') }}</a>{% else %}{{ r['valores'].get(p.id, [])|join(', ') or '—' }}{% endif %}</dd>{% endfor %}</dl>
+</section>
+{% else %}
+<p>{{ tr('Nenhuma resposta ainda.') }}</p>
+{% endfor %}
+{% endblock %}

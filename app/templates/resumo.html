@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<a href="{{ url_for('formularios.painel') }}">← {{ tr('Formulários') }}</a>
+<div class="linha entre">
+  <div><h1>{{ formulario.titulo }}</h1><p class="nota">{{ total }} {{ tr('resposta(s)') }}</p></div>
+  <div class="linha">
+    <a class="botao claro" href="{{ url_for('respostas.lista', formulario_id=formulario.id) }}">{{ tr('Individuais') }}</a>
+    <a class="botao claro" href="{{ url_for('respostas.csv', formulario_id=formulario.id) }}">CSV</a>
+    {% if plano.exporta_excel %}
+      <a class="botao claro" href="{{ url_for('respostas.xlsx', formulario_id=formulario.id) }}">Excel</a>
+    {% else %}
+      <span class="nota">{{ tr('Excel nos planos pagos') }}</span>
+    {% endif %}
+  </div>
+</div>
+{% for b in blocos %}
+<section class="cartao">
+  <h3>{{ b.titulo }}</h3>
+  <p class="nota">{{ b.respondentes }} {{ tr('resposta(s)') }}{% if b.media %} · {{ tr('média') }} {{ b.media }}{% endif %}</p>
+  {% if b.dados is defined %}
+    <div class="graficos" data-grafico="{{ b.dados|tojson|forceescape }}"
+         data-pizza="{{ 0 if b.tipo == 'caixas' else 1 }}"></div>
+    {% if b.outras %}<p class="nota">{{ tr('Outra') }}: {{ b.outras|join('; ') }}</p>{% endif %}
+    <table><tr><th>{{ tr('Opção') }}</th><th>Total</th><th>%</th></tr>
+      {% for d in b.dados %}<tr><td>{{ d.rotulo }}</td><td>{{ d.total }}</td><td>{{ d.percentual }}%</td></tr>{% endfor %}
+    </table>
+  {% elif b.estatisticas is defined %}
+    <p>{% for nome, v in b.estatisticas.items() %}<span class="selo">{{ tr(nome) }}: {{ v }}</span> {% endfor %}</p>
+  {% else %}
+    <ul>{% for t in b.textos|default([]) %}<li class="texto">{{ t }}</li>{% else %}<li class="nota">{{ tr('Sem respostas.') }}</li>{% endfor %}</ul>
+    {% if b.respondentes > 5 %}<a href="{{ url_for('respostas.lista', formulario_id=formulario.id) }}">{{ tr('Ver todas') }}</a>{% endif %}
+  {% endif %}
+</section>
+{% else %}
+<p>{{ tr('Este formulário ainda não tem perguntas.') }}</p>
+{% endfor %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='graficos.js') }}"></script>{% endblock %}

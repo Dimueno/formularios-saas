@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_partes.html" import medidor with context %}
+{% set edita = g.usuario.perfil in ('dono', 'editor') %}
+{% block conteudo %}
+<div class="linha entre">
+  <div>
+    <h1>{{ g.organizacao.nome }}</h1>
+    <p class="nota">{{ tr('Plano') }}: {{ tr(situacao.plano.nome) }}{% if situacao.origem == 'teste' %} ({{ tr('teste: {dias} dias restantes', dias=situacao.dias_teste) }}){% endif %}</p>
+  </div>
+  {% if edita %}
+  <form method="post" action="{{ url_for('formularios.criar') }}">{{ csrf() }}<button class="botao">+ {{ tr('Novo formulário') }}</button></form>
+  {% endif %}
+</div>
+{% for categoria, texto in avisos %}<p class="aviso {{ categoria }}">{{ texto }}</p>{% endfor %}
+<div class="linha">
+  {{ medidor('Formulários', uso.formularios) }}
+  {{ medidor('Respostas no mês', uso.respostas) }}
+</div>
+<div class="grade">
+{% for f in formularios %}
+  {% set encerrado = f.encerra_em and f.encerra_em <= agora %}
+  <article class="cartao" style="border-top: 6px solid {{ f.cor }}">
+    <span class="selo {{ 'ok' if f.aberto and not encerrado }}">{{ tr('Encerrado') if f.aberto and encerrado else (tr('Aberto') if f.aberto else tr('Fechado')) }}</span>
+    <h3>{{ f.titulo }}</h3>
+    <p class="nota">{{ f.total_respostas }} {{ tr('resposta(s)') }}{% if f.encerra_em %} · {{ tr('encerra') }} {{ f.encerra_em|data }}{% endif %}</p>
+    <div class="copiar">
+      <input readonly value="{{ url_base }}/f/{{ f.token }}" aria-label="{{ tr('Link público') }}">
+      <button type="button" class="botao claro" data-copiar>{{ tr('Copiar') }}</button>
+    </div>
+    <div class="acoes">
+      <a href="{{ url_for('respostas.resumo', formulario_id=f.id) }}">{{ tr('Respostas') }}</a>
+      <a href="{{ url_for('formularios.previa', formulario_id=f.id) }}">{{ tr('Prévia') }}</a>
+      {% if edita %}
+        <a href="{{ url_for('formularios.editor', formulario_id=f.id) }}">{{ tr('Editar') }}</a>
+        <form method="post" action="{{ url_for('formularios.abrir_fechar', formulario_id=f.id, acao='fechar' if f.aberto else 'abrir') }}">{{ csrf() }}<button class="link">{{ tr('Fechar') if f.aberto else tr('Abrir') }}</button></form>
+        <form method="post" action="{{ url_for('formularios.duplicar', formulario_id=f.id) }}">{{ csrf() }}<button class="link">{{ tr('Duplicar') }}</button></form>
+        <form method="post" action="{{ url_for('formularios.excluir', formulario_id=f.id) }}" data-confirmar="{{ tr('Excluir o formulário e todas as respostas?') }}">{{ csrf() }}<button class="link perigo">{{ tr('Excluir') }}</button></form>
+      {% endif %}
+    </div>
+  </article>
+{% else %}
+  <p>{{ tr('Nenhum formulário ainda.') }}</p>
+{% endfor %}
+</div>
+{% endblock %}
